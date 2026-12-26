@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>高考高频词</title>
+<meta name="description" content="背单词工具：按历年高考英语真题中出现的卷数排序的高频词卡片，每个词配音标、中文释义和真题原句。点卡片看释义，按忘了、模糊、认识安排复习，支持发音、搜索词表和学习统计。蓝底白卡、荧光笔高亮的闪卡界面，类似 Anki 或百词斩。">
+<meta name="theme-color" content="#1d47d1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="高频词">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1d47d1,#0d1a4a);--card:light-dark(#fff,#151b2e);--ink:light-dark(#10131c,#eef1f8);--soft:light-dark(#5b6275,#9aa3ba);--line:light-dark(#e4e7ef,#273049);--hi:#ffe14d;--hi-ink:#10131c;--red:#e5383b;--ok:#1d47d1;--on:light-dark(#fff,#eef1f8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"SF Pro Text","PingFang SC",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0)}
+header.app{display:flex;align-items:center;gap:4px;height:36px;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));background:var(--bg);color:var(--on);font-size:14px;--claude-color:var(--on);--claude-background:transparent;flex:none}
+header.app b{margin-right:8px;font-weight:800;white-space:nowrap}
+.tab{all:unset;cursor:pointer;height:28px;padding:0 12px;border-radius:14px;font-weight:700;color:var(--on);opacity:.75;white-space:nowrap}
+.tab[aria-selected=true]{opacity:1;background:rgba(255,255,255,.18)}
+.tab:focus-visible{outline:2px solid var(--hi)}
+.sp{flex:1}
+main{flex:1;overflow:auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 20px max(16px,env(safe-area-inset-right,0px));-webkit-overflow-scrolling:touch}
+.view{max-width:820px;margin:0 auto}
+.note{color:var(--on);font-size:14px;margin:0 0 10px;opacity:.9}
+.note.warn{background:var(--hi);color:var(--hi-ink);padding:8px 12px;border-radius:10px;opacity:1}
+.bar{display:flex;gap:14px;flex-wrap:wrap;color:var(--on);font-size:15px;margin-bottom:10px;align-items:center}
+.bar strong{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.track{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden;flex:1 1 120px}
+.track i{display:block;height:100%;background:var(--hi)}
+.card{background:var(--card);border-radius:22px;padding:clamp(20px,4vw,40px);box-shadow:0 18px 40px rgba(0,0,0,.18);min-height:min(68vh,620px);display:flex;flex-direction:column}
+.top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.word{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+.ph{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--soft);font-size:19px;flex-wrap:wrap}
+.spk{all:unset;cursor:pointer;width:44px;height:44px;border-radius:22px;background:var(--line);display:grid;place-items:center;color:var(--ink)}
+.spk:focus-visible,.btn:focus-visible,.chip:focus-visible,.lk:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.spk svg{width:22px;height:22px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--line);color:var(--ink);white-space:nowrap}
+.chip.gk{background:var(--hi);color:var(--hi-ink)}
+.ex{margin:22px 0 0;font-size:clamp(18px,2.4vw,21px);line-height:1.6}
+.ex mark{background:linear-gradient(transparent 45%,var(--hi) 45%);color:inherit;padding:0 2px;font-weight:700}
+.src{font-size:13px;color:var(--soft);margin-top:4px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lk{all:unset;cursor:pointer;color:var(--soft);text-decoration:underline;font-size:13px;padding:6px 0}
+.ans{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.ans ul{margin:0;padding:0;list-style:none}
+.ans li{padding:3px 0;font-size:18px}
+.more .ex{font-size:17px;margin-top:14px}
+.fill{flex:1}
+.reveal{margin-top:24px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:56px;border-radius:16px;display:grid;place-items:center;text-align:center;font-weight:800;font-size:17px;padding:6px 10px;line-height:1.2}
+.btn small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.big{width:100%;background:var(--ok);color:#fff}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;position:sticky;bottom:-20px;background:var(--card);padding:12px 0 20px;z-index:1}
+.g1{background:var(--red);color:#fff}.g2{background:#f4a021;color:#10131c}.g3{background:var(--ok);color:#fff}.g4{background:var(--line);color:var(--ink)}
+.done{text-align:center;justify-content:center;align-items:center;gap:8px}
+.done h2{font-size:34px;margin:0}
+.kbd{font-size:13px;color:var(--soft);margin-top:12px;text-align:center}
+@media (hover:none){.kbd{display:none}}
+.panel{background:var(--card);border-radius:18px;padding:16px clamp(14px,3vw,24px)}
+.search{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input[type=search],select{font:16px -apple-system,"PingFang SC",sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 220px}
+select{flex:0 1 auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chips .chip{all:unset;cursor:pointer;font-size:14px;font-weight:700;padding:0 14px;min-height:36px;display:inline-flex;align-items:center;border-radius:18px;background:var(--line)}
+.chips .chip[aria-pressed=true]{background:var(--ok);color:#fff}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.rows li:focus-visible{outline:3px solid var(--hi)}
+.rows .w{font-weight:800;font-size:18px}
+.rows .p{color:var(--soft);font-size:14px;margin-left:6px}
+.rows .t{grid-column:1;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .n{grid-row:1/3;grid-column:2;text-align:right;font-size:13px;color:var(--soft)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px;vertical-align:1px;background:var(--line)}
+.dot.l{background:var(--ok)}.dot.d{background:#f4a021}.dot.m{background:var(--hi);outline:1px solid #c9a800}
+.morebtn{margin-top:12px;width:100%;background:var(--line);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--soft)}
+.bands{display:grid;gap:8px}
+.band{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) minmax(0,4.5em);gap:10px;align-items:center;font-size:14px}
+.bt{height:18px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}
+.bt i{display:block;height:100%}
+.bt .m{background:var(--hi)}.bt .l{background:var(--ok)}
+.set{display:grid;gap:14px;margin-top:6px}
+.set label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;font-weight:600}
+.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--ok)}
+h3{margin:0 0 10px;font-size:18px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.sheet .card{width:min(820px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;min-height:0;padding-bottom:max(24px,env(safe-area-inset-bottom,0px))}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:20px}
+.foot{font-size:13px;color:var(--on);opacity:.8;margin-top:16px;text-align:center}
+.foot a{color:inherit}
+.load{color:var(--on);text-align:center;margin-top:30vh;font-size:17px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .12s ease}.card.flip{transform:scale(.985)}}
+
+header.app{height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.backup{display:flex;gap:10px;flex-wrap:wrap}
+.backup .btn{flex:1 1 160px;background:var(--line);color:var(--ink);min-height:48px;font-size:16px}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header class="app">
+ <b>高考高频词</b>
+ <button class="tab" id="t-study" role="tab" aria-selected="true" type="button">学习</button>
+ <button class="tab" id="t-list" role="tab" aria-selected="false" type="button">词表</button>
+ <button class="tab" id="t-stats" role="tab" aria-selected="false" type="button">统计</button>
+ <span class="sp"></span>
+</header>
+<main id="main">
+ <p class="load" id="load">正在载入词库…</p>
+ <section class="view" id="v-study" hidden></section>
+ <section class="view" id="v-list" hidden>
+  <div class="panel">
+   <div class="search"><input type="search" id="q" placeholder="搜单词或中文释义" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="搜索"></div>
+   <div class="chips" id="lf"></div>
+   <ul class="rows" id="rows"></ul>
+   <button class="btn morebtn" id="more" type="button">显示更多</button>
+  </div>
+ </section>
+ <section class="view" id="v-stats" hidden>
+  <div class="stats" id="stats"></div>
+  <div class="panel"><h3>按真题频率分段的掌握情况</h3><div class="bands" id="bands"></div>
+   <p class="small" style="font-size:13px;color:var(--soft);margin:10px 0 0">黄色＝已掌握，蓝色＝学习中。排名按出现过该词的真题卷数（2008–2025，共 210 套）。</p></div>
+  <div class="panel" style="margin-top:12px"><h3>设置</h3>
+   <div class="set">
+    <label for="s-new">每天新词数<select id="s-new"><option>10</option><option>20</option><option>30</option><option>50</option></select></label>
+    <label for="s-scope">新词范围<select id="s-scope"><option value="gk">高中新增词（不含中考词）</option><option value="all">全部高频词</option></select></label>
+    <label for="s-voice">发音<select id="s-voice"><option value="en-US">美式</option><option value="en-GB">英式</option></select></label>
+    <label for="s-auto">翻卡时自动朗读<input type="checkbox" id="s-auto"></label>
+    <div><div class="backup"><button class="btn" type="button" id="exp">导出进度备份</button><button class="btn" type="button" id="imp">从备份恢复</button></div>
+     <input type="file" id="impf" accept="application/json,.json" hidden>
+     <p class="hint" id="bk-hint">进度只保存在这台 iPad 上。删除主屏幕图标会清掉进度，建议隔一段时间导出一次备份（存到「文件」App）。</p></div>
+   </div>
+  </div>
+ </section>
+ <p class="foot" id="foot">词频与例句：历年高考英语真题（2008–2025）。音标与释义：ECDICT（MIT 许可）。</p>
+</main>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="单词详情"><div class="card" id="sheetc"></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+let W=[],byW={},prog={},cfg=Object.assign({newPerDay:20,scope:'gk',voice:'en-US',auto:false},ls.get('vocab-cfg',{}));
+let store='local',db=null,uid=null,queue=[],cur=null,revealed=false,view='study',listF='all',listN=80;
+const inflight={},pendingW={};
+
+// ---------- persistence ----------
+function localSave(){ls.set('vocab-prog',prog)}
+function save(w){
+  prog[w].u=Date.now();
+  localSave();
+  if(store!=='db')return;
+  if(inflight[w]){pendingW[w]=true;return}
+  inflight[w]=true;
+  db.doc('data/users/'+uid+'/w-'+w).set(Object.assign({w},prog[w])).catch(()=>{note('保存到云端失败，进度暂存在本机。','warn')}).finally(()=>{inflight[w]=false;if(pendingW[w]){pendingW[w]=false;save(w)}});
+}
+function note(t,cls){const n=$('note');if(n){n.textContent=t;n.className='note '+(cls||'')}}
+
+async function connect(){
+  let timer;
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    const col=db.collection('data/users/'+uid);
+    let first=true;
+    timer=setTimeout(()=>{if(first)note('云端进度暂时读不到，先用本机记录。','warn')},10000);
+    col.onSnapshot(s=>{
+      if(first&&s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
+      clearTimeout(timer);
+      const remote={};s.docs.forEach(x=>{const v=x.data();if(v&&v.w)remote[v.w]=v});
+      const wasFirst=first;
+      if(first){first=false;store='db';prog={};}
+      for(const [w,v] of Object.entries(remote)){if(!inflight[w]&&(!prog[w]||(v.u||0)>=(prog[w].u||0)))prog[w]=Object.assign({},v)}
+      localSave();
+      note('进度已同步到你的账号，换设备也能接着背。');
+      if(wasFirst)refresh();else if(view!=='study')show(view);
+    },()=>{clearTimeout(timer);note('云端进度读取失败，先用本机记录。','warn')});
+  }catch(e){clearTimeout(timer)}
+}
+
+// ---------- scheduling ----------
+const isNewToday=s=>s&&s.d&&s.f===today();
+const studied=s=>!!(s&&s.d);
+function deck(){return W.filter(x=>cfg.scope==='all'||x.lv==='gk')}
+function buildQueue(){
+  const t=today();
+  const due=W.filter(x=>{const s=prog[x.w];return studied(s)&&!s.m&&s.d<=t}).sort((a,b)=>prog[a.w].d.localeCompare(prog[b.w].d)||a.r-b.r);
+  const introduced=Object.values(prog).filter(isNewToday).length;
+  const fresh=deck().filter(x=>!studied(prog[x.w])).slice(0,Math.max(0,cfg.newPerDay-introduced));
+  queue=[...due.map(x=>x.w),...fresh.map(x=>x.w)];
+}
+function preview(s){
+  s=s||{n:0,e:2.5,i:0};
+  const hard=Math.max(1,Math.round((s.i||1)*1.2)),good=s.n===0?1:s.n===1?3:Math.round((s.i||1)*s.e);
+  return ['今天再来',hard+' 天',good+' 天','不再出现'];
+}
+function grade(w,g){
+  const s=Object.assign({n:0,e:2.5,i:0,l:0,f:today()},prog[w]||{});
+  if(g===1){s.n=0;s.l=(s.l||0)+1;s.i=0;s.e=Math.max(1.3,s.e-0.2);s.d=today()}
+  else if(g===2){s.i=Math.max(1,Math.round((s.i||1)*1.2));s.e=Math.max(1.3,s.e-0.15);s.d=addDays(s.i);s.n++}
+  else if(g===3){s.i=s.n===0?1:s.n===1?3:Math.round((s.i||1)*s.e);s.n++;s.d=addDays(s.i)}
+  else {s.m=true;s.d=addDays(3650)}
+  prog[w]=s;save(w);
+  queue.shift();
+  if(g===1)queue.splice(Math.min(3,queue.length),0,w);
+}
+
+// ---------- speech ----------
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){voices=[]}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(t){
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang=cfg.voice;u.rate=.9;
+    const v=voices.find(v=>v.lang===cfg.voice&&/enhanced|premium|samantha|daniel|karen/i.test(v.name))||voices.find(v=>v.lang===cfg.voice)||voices.find(v=>v.lang.startsWith('en'));
+    if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const canSpeak='speechSynthesis' in window;
+
+// ---------- rendering helpers ----------
+function hl(sentence,word){
+  const forms=[word.f,...(byW[word.w]?.fm||[]),word.w].filter(Boolean).map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const re=new RegExp('\\b('+forms.join('|')+')\\b','i');
+  const m=sentence.match(re);
+  if(!m)return esc(sentence);
+  return esc(sentence.slice(0,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(sentence.slice(m.index+m[0].length));
+}
+function examples(x){const h=(prog[x.w]&&prog[x.w].h)||[];return x.ex.map((e,i)=>({...e,i})).filter(e=>!h.includes(e.i))}
+function head(x){
+  return `<div class="top"><div style="flex:1"><h1 class="word">${esc(x.w)}</h1>
+   <div class="ph">${x.ph?'<span>/'+esc(x.ph)+'/</span>':'<span>（词典无音标）</span>'}${canSpeak?`<button class="spk" type="button" data-say="${esc(x.w)}" aria-label="朗读 ${esc(x.w)}">${SPK}</button>`:''}</div></div></div>
+   <div class="meta"><span class="chip">出现在 ${x.df} 套真题</span><span class="chip">频率第 ${x.r}</span><span class="chip ${x.lv==='gk'?'gk':''}">${x.lv==='gk'?'高中新增':'中考已学'}</span></div>`;
+}
+function exHtml(x,e,withHide){
+  return `<p class="ex">${hl(e.s,{...e,w:x.w})}</p><div class="src"><span>${esc(e.src)}</span>${canSpeak?`<button class="lk" type="button" data-say="${esc(e.s)}">朗读例句</button>`:''}${withHide?`<button class="lk" type="button" data-hide="${e.i}">例句有误，隐藏</button>`:''}</div>`;
+}
+function senses(x){return x.tr.length?`<ul>${x.tr.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p>词典中没有中文释义。</p>'}
+
+// ---------- study view ----------
+function renderStudy(){
+  const v=$('v-study');
+  const t=today(),dueLeft=queue.filter(w=>prog[w]&&prog[w].d<=t&&!isNewToday(prog[w])).length;
+  const reviewedToday=Object.values(prog).filter(s=>studied(s)&&s.u&&new Date(s.u).toDateString()===new Date().toDateString()).length;
+  const newDone=Object.values(prog).filter(isNewToday).length;
+  const top=`<p class="note" id="note">${standalone?'进度保存在这台 iPad 上，断网也能用。':'在 Safari 里点「分享」→「添加到主屏幕」，之后从主屏幕图标打开，就能全屏、离线使用。'}</p>
+   <div class="bar"><span>今日新词 <strong>${Math.min(newDone,cfg.newPerDay)}/${cfg.newPerDay}</strong></span><span>待复习 <strong>${dueLeft}</strong></span><span>今天已背 <strong>${reviewedToday}</strong></span><span class="track"><i style="width:${Math.min(100,100*newDone/cfg.newPerDay)}%"></i></span></div>`;
+  cur=queue[0]?byW[queue[0]]:null;
+  if(!cur){
+    v.innerHTML=top+`<div class="card done"><h2>今天的任务完成了</h2><p>明天会有新的复习和新词。想多背一些，可以在「统计」里调高每天新词数，或去「词表」挑词。</p><button class="btn big" id="extra" type="button" style="max-width:320px">再学 10 个新词</button></div>`;
+    $('extra').onclick=()=>{const add=deck().filter(x=>!studied(prog[x.w])&&!queue.includes(x.w)).slice(0,10).map(x=>x.w);queue.push(...add);renderStudy()};
+    return;
+  }
+  const ex=examples(cur);
+  const p=preview(prog[cur.w]);
+  v.innerHTML=top+`<div class="card" id="card">${head(cur)}
+   ${ex[0]?exHtml(cur,ex[0],revealed):'<p class="ex" style="color:var(--soft)">暂无合适的真题例句。</p>'}
+   ${revealed?`<div class="ans">${senses(cur)}${cur.fm.length?`<p class="src">真题中出现的形式：${cur.fm.map(esc).join('、')}</p>`:''}</div>
+     <div class="more">${ex.slice(1).map(e=>exHtml(cur,e,true)).join('')}</div>`:''}
+   <div class="fill"></div>
+   ${revealed?`<div class="grades">${[1,2,3,4].map(g=>`<button class="btn g${g}" type="button" data-g="${g}">${['忘了','模糊','认识','太简单'][g-1]}<small>${p[g-1]}</small></button>`).join('')}</div>`
+     :`<button class="btn big reveal" id="rv" type="button">显示释义</button>`}
+   <p class="kbd">键盘：空格 显示释义 · 1 忘了 · 2 模糊 · 3 认识 · 4 太简单 · S 朗读</p></div>`;
+  if(!revealed)$('rv').onclick=reveal;
+}
+function reveal(){revealed=true;renderStudy();if(cfg.auto&&cur)speak(cur.w)}
+function doGrade(g){if(!cur||!revealed)return;grade(cur.w,g);revealed=false;renderStudy();const c=$('card');if(c){c.classList.add('flip');setTimeout(()=>c.classList.remove('flip'),120)}}
+
+// ---------- list view ----------
+const LF=[['all','全部'],['gk','高中新增'],['new','未学'],['learn','学习中'],['due','今天到期'],['m','已掌握']];
+function state(x){const s=prog[x.w];if(!studied(s))return 'new';if(s.m)return 'm';if(s.d<=today())return 'due';return 'learn'}
+function renderList(){
+  $('lf').innerHTML=LF.map(([k,t])=>`<button class="chip" type="button" data-lf="${k}" aria-pressed="${listF===k}">${t}</button>`).join('');
+  const q=$('q').value.trim().toLowerCase();
+  const L=W.filter(x=>{const st=state(x);
+    if(listF==='gk'&&x.lv!=='gk')return false;
+    if(listF==='new'&&st!=='new')return false;
+    if(listF==='learn'&&!(st==='learn'||st==='due'))return false;
+    if(listF==='due'&&st!=='due')return false;
+    if(listF==='m'&&st!=='m')return false;
+    return !q||x.w.startsWith(q)||x.w.includes(q)&&q.length>2||x.tr.some(t=>t.includes(q))});
+  $('rows').innerHTML=L.slice(0,listN).map(x=>{const st=state(x);return `<li tabindex="0" data-w="${esc(x.w)}"><div><span class="dot ${st==='learn'?'l':st==='due'?'d':st==='m'?'m':''}"></span><span class="w">${esc(x.w)}</span><span class="p">${x.ph?'/'+esc(x.ph)+'/':''}</span></div><div class="t">${esc(x.tr[0]||'')}</div><div class="n">${x.df} 套<br>#${x.r}</div></li>`}).join('')||'<li>没有符合条件的词</li>';
+  $('more').hidden=L.length<=listN;
+  $('more').textContent=`显示更多（还有 ${L.length-listN} 个）`;
+}
+function openSheet(w){
+  const x=byW[w];if(!x)return;
+  const s=prog[w];
+  $('sheetc').innerHTML=head(x)+`<div class="ans">${senses(x)}</div>${examples(x).map(e=>exHtml(x,e,true)).join('')||'<p class="ex" style="color:var(--soft)">暂无合适的真题例句。</p>'}
+   <p class="src" style="margin-top:14px">${studied(s)?(s.m?'已掌握':'下次复习：'+esc(s.d)+' · 已复习 '+(s.n||0)+' 次'):'还没学过'}</p>
+   <div class="acts"><button class="btn big" type="button" data-act="learn">现在学这个词</button><button class="btn g4" type="button" data-act="master">${s&&s.m?'取消已掌握':'标为已掌握'}</button>${studied(s)?'<button class="btn g4" type="button" data-act="reset">重置进度</button>':''}<button class="btn g4" type="button" data-act="close">关闭</button></div>`;
+  $('sheetc').dataset.w=w;
+  $('sheet').classList.add('on');
+  $('sheetc').querySelector('[data-act=close]').focus();
+}
+function closeSheet(){$('sheet').classList.remove('on')}
+
+// ---------- stats view ----------
+function renderStats(){
+  const vals=Object.values(prog).filter(studied),t=today();
+  const learned=vals.filter(s=>!s.m).length,mastered=vals.filter(s=>s.m).length,due=vals.filter(s=>!s.m&&s.d<=t).length;
+  $('stats').innerHTML=[[W.length,'高频词总数'],[learned,'学习中'],[mastered,'已掌握'],[due,'今天到期']].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  const bands=[[1,500],[501,1000],[1001,1500],[1501,2000],[2001,W.length]];
+  $('bands').innerHTML=bands.map(([a,b])=>{const ws=W.filter(x=>x.r>=a&&x.r<=b),n=ws.length||1;const m=ws.filter(x=>studied(prog[x.w])&&prog[x.w].m).length,l=ws.filter(x=>studied(prog[x.w])&&!prog[x.w].m).length;
+    return `<div class="band"><span>第 ${a}–${b} 名</span><div class="bt" role="img" aria-label="已掌握 ${m}，学习中 ${l}，共 ${ws.length}"><i class="m" style="width:${100*m/n}%"></i><i class="l" style="width:${100*l/n}%"></i></div><span>${m+l}/${ws.length}</span></div>`}).join('');
+  $('s-new').value=String(cfg.newPerDay);$('s-scope').value=cfg.scope;$('s-voice').value=cfg.voice;$('s-auto').checked=!!cfg.auto;
+}
+
+// ---------- navigation ----------
+function show(v){
+  view=v;
+  for(const k of ['study','list','stats']){$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',String(k===v))}
+  if(v==='study')renderStudy();else if(v==='list')renderList();else renderStats();
+  $('main').scrollTop=0;
+}
+function refresh(){if(view==='study'){if(!revealed){buildQueue();renderStudy()}}else show(view)}
+
+// ---------- events ----------
+for(const k of ['study','list','stats'])$('t-'+k).onclick=()=>{if(k==='study'){revealed=false;buildQueue()}show(k)};
+document.addEventListener('click',e=>{
+  const say=e.target.closest('[data-say]');if(say){speak(say.dataset.say);return}
+  const hide=e.target.closest('[data-hide]');
+  if(hide){const w=cur&&view==='study'&&!$('sheet').classList.contains('on')?cur.w:$('sheetc').dataset.w;const s=prog[w]||(prog[w]={});
+    s.h=[...new Set([...(s.h||[]),+hide.dataset.hide])];save(w);if($('sheet').classList.contains('on'))openSheet(w);else renderStudy();return}
+  const g=e.target.closest('[data-g]');if(g){doGrade(+g.dataset.g);return}
+  const lf=e.target.closest('[data-lf]');if(lf){listF=lf.dataset.lf;listN=80;renderList();return}
+  const li=e.target.closest('#rows li[data-w]');if(li){openSheet(li.dataset.w);return}
+  const act=e.target.closest('[data-act]');
+  if(act){const w=$('sheetc').dataset.w,a=act.dataset.act;
+    if(a==='close'){closeSheet();return}
+    if(a==='learn'){closeSheet();queue=[w,...queue.filter(x=>x!==w)];revealed=false;show('study');return}
+    if(a==='master'){const s=Object.assign({n:0,e:2.5,i:0,f:today()},prog[w]||{});if(s.m){s.m=false;s.d=today()}else{s.m=true;s.d=addDays(3650)}prog[w]=s;save(w);openSheet(w);if(view==='list')renderList();return}
+    if(a==='reset'){prog[w]={h:(prog[w]&&prog[w].h)||[]};save(w);openSheet(w);if(view==='list')renderList();return}}
+});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.w)openSheet(e.target.dataset.w)});
+$('q').addEventListener('input',()=>{listN=80;renderList()});
+$('more').onclick=()=>{listN+=120;renderList()};
+$('s-new').onchange=e=>{cfg.newPerDay=+e.target.value;ls.set('vocab-cfg',cfg);buildQueue()};
+$('s-scope').onchange=e=>{cfg.scope=e.target.value;ls.set('vocab-cfg',cfg);buildQueue()};
+$('s-voice').onchange=e=>{cfg.voice=e.target.value;ls.set('vocab-cfg',cfg)};
+$('s-auto').onchange=e=>{cfg.auto=e.target.checked;ls.set('vocab-cfg',cfg)};
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='Escape'&&$('sheet').classList.contains('on')){closeSheet();return}
+  if(view!=='study'||$('sheet').classList.contains('on'))return;
+  if(e.key===' '&&!revealed){e.preventDefault();reveal()}
+  else if(revealed&&['1','2','3','4'].includes(e.key))doGrade(+e.key);
+  else if((e.key==='s'||e.key==='S')&&cur)speak(cur.w);
+});
+
+
+// ---------- offline app: backup, install hint, service worker ----------
+function stamp(){const d=new Date();return today().replace(/-/g,'')+'-'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')}
+$('exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'gaokao-vocab',v:1,exported:new Date().toISOString(),cfg,prog})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='高频词进度-'+stamp()+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  $('bk-hint').textContent='已导出 '+Object.keys(prog).length+' 个词的进度。';
+};
+$('imp').onclick=()=>$('impf').click();
+$('impf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d||d.app!=='gaokao-vocab'||typeof d.prog!=='object')throw 0;
+    const n=Object.keys(d.prog).length;
+    if(!confirm('用备份里的 '+n+' 个词的进度替换现在的进度？'))return;
+    prog=d.prog;localSave();
+    if(d.cfg){cfg=Object.assign(cfg,d.cfg);ls.set('vocab-cfg',cfg)}
+    revealed=false;buildQueue();show('stats');
+    $('bk-hint').textContent='已恢复 '+n+' 个词的进度。';
+  }catch(err){alert('这个文件不是本工具导出的进度备份。')}
+};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if('storage' in navigator&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
+
+// ---------- boot ----------
+(async()=>{
+  try{
+    const r=await fetch('words.json');
+    if(!r.ok)throw new Error(r.status);
+    const reader=r.body&&r.body.getReader?r.body.getReader():null;
+    let txt='';
+    if(reader){const dec=new TextDecoder();let got=0;for(;;){const {done,value}=await reader.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});$('load').textContent=`正在载入词库… ${(got/1048576).toFixed(1)} MB`}txt+=dec.decode()}
+    else txt=await r.text();
+    W=JSON.parse(txt);
+  }catch(e){$('load').textContent='词库载入失败，请刷新页面重试。';return}
+  W.forEach(x=>byW[x.w]=x);
+  prog=ls.get('vocab-prog',{});
+  $('load').hidden=true;
+  buildQueue();show('study');
+})();
+}
+</script>
+</body>
+</html>
